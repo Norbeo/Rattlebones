@@ -15,6 +15,7 @@ button{font-family:inherit;color:inherit}
 #app{max-width:480px;margin:0 auto;height:100%;position:relative;background:var(--bg);overflow:hidden}
 .scr{position:absolute;inset:0;display:none;flex-direction:column}
 .scr.on{display:flex}
+.ui{width:30px;height:30px;object-fit:contain;flex:none;filter:drop-shadow(0 2px 0 #0008)}
 .i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .ico{height:1.2em;width:auto;vertical-align:-.25em;margin-right:3px}
 .g{color:var(--gold)}.so{color:var(--soul)}.gm{color:var(--gem)}
@@ -40,7 +41,7 @@ button{font-family:inherit;color:inherit}
 #menu .bot{padding:0 16px calc(20px + var(--sb));display:flex;flex-direction:column;gap:12px}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:13px 6px 11px;border:2px solid #5a40a0;border-radius:16px;background:linear-gradient(#34245a,#1f1538);box-shadow:0 4px 0 #0b0716,inset 0 1px 0 #ffffff22;font:400 16px var(--hd)}
-.tile .i{width:30px;height:30px;color:var(--soul)}
+.tile .ui{width:44px;height:44px}
 .tile small{font:700 11px var(--bd);color:var(--mu)}
 .tile:active,.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #0b0716}
 .bdg{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:11px;background:var(--red);color:#fff;font:400 13px/22px var(--hd);text-align:center;padding:0 5px;box-shadow:0 2px 0 #5a0f1d}
@@ -55,6 +56,8 @@ button{font-family:inherit;color:inherit}
 .btn.sm{font-size:13px;padding:7px 8px;border-radius:10px;box-shadow:0 3px 0 #2e1a66,inset 0 2px 0 #ffffff33}
 .btn.sm.alt{box-shadow:0 3px 0 #140c26}
 .btn small{display:block;font:700 11px var(--bd);opacity:.9;margin-top:2px;text-shadow:none}
+.ib .ui{width:28px;height:28px}
+.rb .ui,.pf .ui{width:38px;height:38px}
 .ib{width:38px;height:38px;border-radius:12px;border:2px solid #4a3380;background:linear-gradient(#34245a,#1f1538);display:grid;place-items:center;flex:none;box-shadow:0 3px 0 #0b0716}
 /* jeu */
 #top{display:flex;gap:6px;align-items:center;padding:calc(7px + var(--st)) 8px 7px;background:linear-gradient(#241a40,#1b1430);border-bottom:2px solid #4a3380}
@@ -69,7 +72,7 @@ canvas{width:100%;display:block;touch-action:manipulation}
 #dpschip{position:absolute;left:8px;bottom:8px;background:#000a;border:2px solid #4a3380;border-radius:12px;padding:3px 9px;font:400 14px var(--hd);pointer-events:none}
 #skills{position:absolute;right:8px;bottom:8px;display:flex;gap:8px}
 .skb{position:relative;width:50px;height:50px;border-radius:50%;border:3px solid #ffd166;background:radial-gradient(#7a4bd6,#34245a);display:grid;place-items:center;box-shadow:0 3px 0 #000a,0 0 12px #7a4bd6aa;overflow:hidden;padding:0}
-.skb .i{width:26px;height:26px;color:#fff}
+.skb .ui{width:36px;height:36px}
 .skb::after{content:"";position:absolute;inset:0;background:conic-gradient(#000c calc(var(--p,0)*1%),transparent 0)}
 .skb b{position:absolute;z-index:2;font:400 15px var(--hd);text-shadow:0 2px 2px #000}
 .skb.act{animation:pulse .6s infinite;border-color:#7fe3d0}
@@ -81,7 +84,8 @@ canvas{width:100%;display:block;touch-action:manipulation}
 #nav button{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 0 6px;background:none;border:0;color:var(--mu);font:400 11px var(--hd);letter-spacing:.3px}
 #nav button.on{color:#fff}
 #nav button.on::before{content:"";position:absolute;top:0;left:18%;right:18%;height:4px;border-radius:0 0 4px 4px;background:var(--soul);box-shadow:0 0 10px var(--soul)}
-#nav button.on .i{color:var(--soul);transform:translateY(-1px) scale(1.12)}
+#nav button .ui{width:34px;height:34px;opacity:.65;transition:.15s}
+#nav button.on .ui{opacity:1;transform:translateY(-2px) scale(1.12);filter:drop-shadow(0 0 8px #7fe3d0)}
 #nav .dot{display:none;position:absolute;top:5px;right:calc(50% - 20px);width:11px;height:11px;border-radius:50%;background:var(--red);border:2px solid #150f24}
 #nav .dot.on{display:block}
 /* cartes */
@@ -136,18 +140,7 @@ textarea{width:100%;height:60px;background:#0b0813;color:var(--tx);border:2px so
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<symbol id="i-army" viewBox="0 0 24 24"><path d="M12 3a8 8 0 0 0-6 13v3h3v2h6v-2h3v-3a8 8 0 0 0-6-13z"/><circle cx="9" cy="11" r="1.6"/><circle cx="15" cy="11" r="1.6"/><path d="M12 14v2"/></symbol>
-<symbol id="i-tal" viewBox="0 0 24 24"><path d="M12 2l2.6 6.4 6.4.9-5 4.5 1.5 6.7L12 17l-5.5 3.5L8 13.8 3 9.3l6.4-.9z"/></symbol>
-<symbol id="i-rel" viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M9 3l-2 6 5 12 5-12-2-6"/></symbol>
-<symbol id="i-exp" viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-3 4 3 4H5"/></symbol>
-<symbol id="i-shop" viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6z"/><path d="M9 8a3 3 0 0 1 6 0"/></symbol>
-<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
 <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
-<symbol id="i-sword" viewBox="0 0 24 24"><path d="M4 20L18 6M14 6h4v4M20 20L6 6M10 6H6v4"/></symbol>
-<symbol id="i-scroll" viewBox="0 0 24 24"><path d="M6 3h11a2 2 0 0 1 2 2v14H8a2 2 0 0 1-2-2z"/><path d="M9 8h7M9 12h7"/></symbol>
-<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></symbol>
-<symbol id="i-nova" viewBox="0 0 24 24"><path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3.5 3.5M15.5 15.5L19 19M5 19l3.5-3.5M15.5 8.5L19 5"/><circle cx="12" cy="12" r="2.5"/></symbol>
-<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L5 13h6l-1 9 8-12h-6z"/></symbol>
 </defs></svg>
 
 <div id="app">
@@ -164,31 +157,31 @@ textarea{width:100%;height:60px;background:#0b0813;color:var(--tx);border:2px so
     <div class="bot">
       <button class="btn big ok" id="m_play">▶ Jouer<small id="m_wave"></small></button>
       <div class="tiles">
-        <button class="tile" id="m_modes"><svg class="i"><use href="#i-sword"/></svg>Modes<small>Tour · Boss</small></button>
-        <button class="tile" id="m_quests"><svg class="i"><use href="#i-scroll"/></svg>Quêtes<small>Succès</small><span class="bdg" id="m_bd" style="display:none"></span></button>
-        <button class="tile" id="m_shop"><svg class="i"><use href="#i-shop"/></svg>Boutique<small>Gemmes · Skins</small></button>
-        <button class="tile" id="m_set"><svg class="i"><use href="#i-gear"/></svg>Réglages<small>Son · Sauvegarde</small></button>
+        <button class="tile" id="m_modes"><img class="ui" src="assets/ui/modes.png" alt="">Modes<small>Tour · Boss</small></button>
+        <button class="tile" id="m_quests"><img class="ui" src="assets/ui/quests.png" alt="">Quêtes<small>Succès</small><span class="bdg" id="m_bd" style="display:none"></span></button>
+        <button class="tile" id="m_shop"><img class="ui" src="assets/ui/shop.png" alt="">Boutique<small>Gemmes · Skins</small></button>
+        <button class="tile" id="m_set"><img class="ui" src="assets/ui/set.png" alt="">Réglages<small>Son · Sauvegarde</small></button>
       </div>
     </div>
   </div>
 
   <div id="game" class="scr">
-    <div id="top"><button class="ib" id="g_menu"><svg class="i"><use href="#i-menu"/></svg></button><div class="pill g" id="rGold"></div><div class="pill so" id="rSoul"></div><div class="pill gm" id="rGem"></div></div>
+    <div id="top"><button class="ib" id="g_menu"><img class="ui" src="assets/ui/menu.png" alt=""></button><div class="pill g" id="rGold"></div><div class="pill so" id="rSoul"></div><div class="pill gm" id="rGem"></div></div>
     <div id="arena"><canvas id="cv" width="720" height="400"></canvas>
       <div id="wavebox"><div id="wave"></div><div id="pips"></div></div>
       <div id="chbar"><span id="chinfo"></span><button class="btn sm alt" id="chquit">Abandonner</button></div>
-      <button class="btn sm ad" id="boost">📺 Boost ×2</button>
+      <button class="btn sm ad" id="boost">Boost ×2 · Pub</button>
       <div id="dpschip"></div>
-      <div id="skills"><button class="skb" id="sk_nova"><svg class="i"><use href="#i-nova"/></svg><b></b></button><button class="skb" id="sk_frz"><svg class="i"><use href="#i-bolt"/></svg><b></b></button></div>
+      <div id="skills"><button class="skb" id="sk_nova"><img class="ui" src="assets/ui/nova.png" alt=""><b></b></button><button class="skb" id="sk_frz"><img class="ui" src="assets/ui/frz.png" alt=""><b></b></button></div>
     </div>
     <div id="strip"><span>Dégâts/s <b id="s_dps"></b></span><span>Tap <b id="s_tap"></b></span><span>Crit <b id="s_crit"></b></span><span>Essence <b id="s_ess"></b></span></div>
     <div id="panel"></div>
     <nav id="nav">
-      <button data-t="army" class="on"><svg class="i"><use href="#i-army"/></svg>Armée<i class="dot" id="d_army"></i></button>
-      <button data-t="tal"><svg class="i"><use href="#i-tal"/></svg>Talents<i class="dot" id="d_tal"></i></button>
-      <button data-t="rel"><svg class="i"><use href="#i-rel"/></svg>Reliques<i class="dot" id="d_rel"></i></button>
-      <button data-t="exp"><svg class="i"><use href="#i-exp"/></svg>Expéd.<i class="dot" id="d_exp"></i></button>
-      <button data-t="shop"><svg class="i"><use href="#i-shop"/></svg>Boutique</button>
+      <button data-t="army" class="on"><img class="ui" src="assets/ui/army.png" alt="">Armée<i class="dot" id="d_army"></i></button>
+      <button data-t="tal"><img class="ui" src="assets/ui/tal.png" alt="">Talents<i class="dot" id="d_tal"></i></button>
+      <button data-t="rel"><img class="ui" src="assets/ui/rel.png" alt="">Reliques<i class="dot" id="d_rel"></i></button>
+      <button data-t="exp"><img class="ui" src="assets/ui/exp.png" alt="">Expéd.<i class="dot" id="d_exp"></i></button>
+      <button data-t="shop"><img class="ui" src="assets/ui/shop.png" alt="">Boutique</button>
     </nav>
   </div>
 
@@ -205,6 +198,7 @@ const $=s=>document.querySelector(s);
 const fmt=n=>{if(n<1000)return n<10&&n%1?n.toFixed(1):Math.floor(n)+'';const u=['K','M','B','T','Qa','Qi','Sx','Sp'];let i=-1;while(n>=1000&&i<u.length-1){n/=1000;i++}return n.toFixed(n<10?2:n<100?1:0)+u[i]};
 const fmtT=s=>{s=Math.max(0,Math.ceil(s));return s>=3600?Math.floor(s/3600)+'h'+String(Math.floor(s%3600/60)).padStart(2,'0'):s>=60?Math.floor(s/60)+'m'+String(s%60).padStart(2,'0')+'s':s+'s'};
 const ICO=k=>'<img class="ico" src="assets/ic_'+k+'.png" alt="" onerror="this.style.display=\'none\'">';
+const UI=(n,p)=>'<img class="ui" src="assets/ui/'+n+'.png" alt=""'+(p?' style="width:'+p+'px;height:'+p+'px;vertical-align:middle"':'')+'>';
 const SVG=n=>'<svg class="i"><use href="#i-'+n+'"/></svg>';
 
 /* ===== TITRE (une seule ligne à changer) ===== */
@@ -219,23 +213,23 @@ const UNITS=[
 const FOEN=['Rat des tombes','Chauve-souris','Loup spectral','Araignée','Troll','Diablotin'];
 const BOSSNM=['Dragon rouge','Seigneur démon','Kraken','Chevalier de la mort'];
 const TALENTS=[
- {id:'gold',n:'Avidité',e:'🪙',d:'+15% or par niveau',base:2,g:1.7},
- {id:'dmg',n:'Puissance',e:'⚔️',d:'+15% dégâts par niveau',base:2,g:1.7},
- {id:'tap',n:'Toucher funeste',e:'👆',d:'+100% dégâts du tap par niveau',base:3,g:1.8},
- {id:'off',n:'Veillée',e:'🌙',d:'+1 h de gains hors ligne (max 10)',base:5,g:2.2,max:10},
- {id:'autof',n:'Fusion automatique',e:'🔄',d:'Fusionne seule vos unités (3→1)',base:12,g:1,max:1},
- {id:'autob',n:'Invocation automatique',e:'🤖',d:'Rachète seule vos squelettes quand c’est rentable',base:20,g:1,max:1}];
+ {id:'gold',n:'Avidité',e:'t_gold',d:'+15% or par niveau',base:2,g:1.7},
+ {id:'dmg',n:'Puissance',e:'t_dmg',d:'+15% dégâts par niveau',base:2,g:1.7},
+ {id:'tap',n:'Toucher funeste',e:'t_tap',d:'+100% dégâts du tap par niveau',base:3,g:1.8},
+ {id:'off',n:'Veillée',e:'t_off',d:'+1 h de gains hors ligne (max 10)',base:5,g:2.2,max:10},
+ {id:'autof',n:'Fusion automatique',e:'t_autof',d:'Fusionne seule vos unités (3→1)',base:12,g:1,max:1},
+ {id:'autob',n:'Invocation automatique',e:'t_autob',d:'Rachète seule vos squelettes quand c’est rentable',base:20,g:1,max:1}];
 const EXPS=[
- {n:'Cimetière',e:'🪦',t:60,cost:50,soul:2},
- {n:'Crypte',e:'⚰️',t:300,cost:1000,soul:12},
- {n:'Citadelle déchue',e:'🏰',t:1800,cost:30000,soul:80}];
+ {n:'Cimetière',e:'x0',t:60,cost:50,soul:2},
+ {n:'Crypte',e:'x1',t:300,cost:1000,soul:12},
+ {n:'Citadelle déchue',e:'x2',t:1800,cost:30000,soul:80}];
 const RELS=[
- {n:'Crâne doré',e:'💰',d:'+8% or par niveau',k:'gold',v:.08},
- {n:'Dague spectrale',e:'🗡️',d:'+8% dégâts par niveau',k:'dmg',v:.08},
- {n:'Gant du nécro',e:'🧤',d:'+15% dégâts du tap par niveau',k:'tap',v:.15},
- {n:'Sablier noir',e:'⏳',d:'+10% gains hors ligne par niveau',k:'off',v:.10},
- {n:'Lanterne d’âmes',e:'🏮',d:'+2% chance d’âme par niveau',k:'soul',v:.02},
- {n:'Œil du destin',e:'👁️',d:'+3% de coup critique par niveau',k:'crit',v:.03}];
+ {n:'Crâne doré',e:'r0',d:'+8% or par niveau',k:'gold',v:.08},
+ {n:'Dague spectrale',e:'r1',d:'+8% dégâts par niveau',k:'dmg',v:.08},
+ {n:'Gant du nécro',e:'r2',d:'+15% dégâts du tap par niveau',k:'tap',v:.15},
+ {n:'Sablier noir',e:'r3',d:'+10% gains hors ligne par niveau',k:'off',v:.10},
+ {n:'Lanterne d’âmes',e:'r4',d:'+2% chance d’âme par niveau',k:'soul',v:.02},
+ {n:'Œil du destin',e:'r5',d:'+3% de coup critique par niveau',k:'crit',v:.03}];
 const SKINS=[{n:'Os classiques',c:0,f:''},{n:'Os dorés',c:100,f:'sepia(1) saturate(2.2) hue-rotate(-5deg)'},{n:'Givre éternel',c:150,f:'hue-rotate(150deg) saturate(1.4)'},{n:'Spectre',c:250,f:'hue-rotate(95deg) saturate(1.6) brightness(1.1)'}];
 const QUESTS=[
  {id:'kills',n:'Vaincre 60 ennemis',goal:60,r:10},{id:'buys',n:'Relever 25 unités',goal:25,r:10},
@@ -329,7 +323,7 @@ function collectGift(){
   const g=offGain(600)||{gold:goldOf(S.wave,false)*15*goldMul(),souls:0},gems=Math.random()<.3?1:0;
   S.gold+=g.gold;S.souls+=Math.max(1,g.souls>0?1:0);S.gems+=gems;snd('win');vib(20);burst(14,'#7fe3d0');
   showModal('<span class="g">+'+fmt(g.gold)+' or</span> · <span class="so">+1 âme</span>'+(gems?' · <span class="gm">+1 gemme</span>':''),
-    {head:'Esprit généreux',label:'📺 Doubler (pub simulée)',fn:()=>{/* PROD : pub récompensée AdMob */S.gold+=g.gold;ui()}});
+    {head:'Esprit généreux',label:'Doubler (pub simulée)',fn:()=>{/* PROD : pub récompensée AdMob */S.gold+=g.gold;ui()}});
   ui();
 }
 function useSkill(k){
@@ -371,7 +365,7 @@ function offline(){
   const t=Math.min(dt,7200+3600*tl('off')),g=offGain(t);if(!g)return;
   S.gold+=g.gold;S.souls+=g.souls;
   showModal('Votre armée a combattu <b>'+fmtT(t)+'</b> en votre absence.<br>Ennemis vaincus : <b>'+fmt(g.kills)+'</b><br><span class="g">+'+fmt(g.gold)+' or</span> · <span class="so">+'+g.souls+' âmes</span>',
-    {head:'Bon retour !',label:'📺 Doubler (pub simulée)',fn:()=>{/* PROD : pub récompensée AdMob */S.gold+=g.gold;S.souls+=g.souls;ui()}});
+    {head:'Bon retour !',label:'Doubler (pub simulée)',fn:()=>{/* PROD : pub récompensée AdMob */S.gold+=g.gold;S.souls+=g.souls;ui()}});
 }
 function daily(){
   const d=today();
@@ -419,7 +413,7 @@ function pull(n){
   const c=n===10?270:30;
   spendG(c,()=>{const got=[];for(let i=0;i<n;i++){const r=Math.floor(Math.random()*RELS.length);S.rel[r]++;S.pulls++;got.push(r)}
     const sum={};got.forEach(r=>sum[r]=(sum[r]||0)+1);
-    showModal(Object.keys(sum).map(r=>'<span style="font-size:22px">'+RELS[r].e+'</span> '+RELS[r].n+' ×'+sum[r]).join('<br>'),{head:'Invocation'})});
+    showModal(Object.keys(sum).map(r=>UI(RELS[r].e,32)+' '+RELS[r].n+' ×'+sum[r]).join('<br>'),{head:'Invocation'})});
 }
 setInterval(()=>{
   if(CH)return;
@@ -440,27 +434,27 @@ function openSub(n){
   const T={modes:'Modes de jeu',quests:'Quêtes et succès',set:'Réglages'},b=$('#s_body');$('#s_title').textContent=T[n];b.scrollTop=0;
   if(n==='modes'){
     const e=entries();
-    b.innerHTML='<div class="c2 hot"><h4>♾️ Campagne</h4><p>Le mode principal : votre armée progresse vague après vague, même hors ligne.</p><button class="btn ok" id="c0" style="width:100%">Continuer · vague '+S.wave+'</button></div>'+
-    '<div class="c2"><h4>🗼 Tour des âmes</h4><p>60 secondes pour grimper un maximum d’étages. Record : <b class="g">'+S.hs.tour+'</b> · Essais gratuits : '+Math.max(0,FREE.tour-e.tour)+'/'+FREE.tour+'</p><button class="btn" id="c1" style="width:100%">'+(e.tour<FREE.tour?'Lancer (gratuit)':'Lancer · '+ICO('gem')+PRICE.tour)+'</button></div>'+
-    '<div class="c2"><h4>👑 Chasse aux boss</h4><p>45 secondes, des boss à la chaîne, de grosses récompenses. Record : <b class="g">'+S.hs.boss+'</b> · Essais gratuits : '+Math.max(0,FREE.boss-e.boss)+'/'+FREE.boss+'</p><button class="btn" id="c2" style="width:100%">'+(e.boss<FREE.boss?'Lancer (gratuit)':'Lancer · '+ICO('gem')+PRICE.boss)+'</button></div>'+
-    '<div class="c2"><h4>🏰 Expéditions</h4><p>Missions chronométrées qui rapportent des âmes, même hors ligne.</p><button class="btn alt" id="c3" style="width:100%">Ouvrir</button></div>';
+    b.innerHTML='<div class="c2 hot"><h4>'+UI('modes',28)+' Campagne</h4><p>Le mode principal : votre armée progresse vague après vague, même hors ligne.</p><button class="btn ok" id="c0" style="width:100%">Continuer · vague '+S.wave+'</button></div>'+
+    '<div class="c2"><h4>'+UI('tower',28)+' Tour des âmes</h4><p>60 secondes pour grimper un maximum d’étages. Record : <b class="g">'+S.hs.tour+'</b> · Essais gratuits : '+Math.max(0,FREE.tour-e.tour)+'/'+FREE.tour+'</p><button class="btn" id="c1" style="width:100%">'+(e.tour<FREE.tour?'Lancer (gratuit)':'Lancer · '+ICO('gem')+PRICE.tour)+'</button></div>'+
+    '<div class="c2"><h4>'+UI('boss',28)+' Chasse aux boss</h4><p>45 secondes, des boss à la chaîne, de grosses récompenses. Record : <b class="g">'+S.hs.boss+'</b> · Essais gratuits : '+Math.max(0,FREE.boss-e.boss)+'/'+FREE.boss+'</p><button class="btn" id="c2" style="width:100%">'+(e.boss<FREE.boss?'Lancer (gratuit)':'Lancer · '+ICO('gem')+PRICE.boss)+'</button></div>'+
+    '<div class="c2"><h4>'+UI('exp',28)+' Expéditions</h4><p>Missions chronométrées qui rapportent des âmes, même hors ligne.</p><button class="btn alt" id="c3" style="width:100%">Ouvrir</button></div>';
     $('#c0').onclick=()=>goto('game');$('#c1').onclick=()=>startCH('tour');$('#c2').onclick=()=>startCH('boss');$('#c3').onclick=()=>{goto('game');setTab('exp')};
   }else if(n==='quests'){
-    let h='<div class="c2"><h4>📅 Quêtes du jour</h4><p>Se renouvellent chaque jour.</p>';
+    let h='<div class="c2"><h4>'+UI('quests',28)+' Quêtes du jour</h4><p>Se renouvellent chaque jour.</p>';
     QUESTS.forEach(q=>{const v=Math.min(q.goal,S.dq[q.id]),done=S.dq.done.includes(q.id);
-      h+='<div class="tg"><div style="flex:1"><b>'+q.n+'</b> <span class="so">'+v+'/'+q.goal+'</span><div class="prog"><i style="width:'+v/q.goal*100+'%"></i></div></div><button class="btn sm '+(done?'alt':'ok')+'" data-q="'+q.id+'" '+(done||v<q.goal?'disabled':'')+' style="min-width:78px">'+(done?'Reçu ✓':'+'+q.r+' 💎')+'</button></div>'});
-    h+='</div><div class="c2"><h4>🏆 Succès</h4>';
+      h+='<div class="tg"><div style="flex:1"><b>'+q.n+'</b> <span class="so">'+v+'/'+q.goal+'</span><div class="prog"><i style="width:'+v/q.goal*100+'%"></i></div></div><button class="btn sm '+(done?'alt':'ok')+'" data-q="'+q.id+'" '+(done||v<q.goal?'disabled':'')+' style="min-width:78px">'+(done?'Reçu ✓':'+'+q.r+' '+ICO('gem'))+'</button></div>'});
+    h+='</div><div class="c2"><h4>'+UI('pass',28)+' Succès</h4>';
     ACHS.forEach(a=>{const done=S.ach.includes(a.id),can=a.t(S);
-      h+='<div class="tg"><div style="flex:1"><b>'+a.n+'</b></div><button class="btn sm '+(done?'alt':'ok')+'" data-a="'+a.id+'" '+(done||!can?'disabled':'')+' style="min-width:78px">'+(done?'Reçu ✓':'+'+a.r+' 💎')+'</button></div>'});
+      h+='<div class="tg"><div style="flex:1"><b>'+a.n+'</b></div><button class="btn sm '+(done?'alt':'ok')+'" data-a="'+a.id+'" '+(done||!can?'disabled':'')+' style="min-width:78px">'+(done?'Reçu ✓':'+'+a.r+' '+ICO('gem'))+'</button></div>'});
     b.innerHTML=h+'</div>';
     b.querySelectorAll('[data-q]').forEach(x=>x.onclick=()=>{const q=QUESTS.find(z=>z.id===x.dataset.q);if(!S.dq.done.includes(q.id)&&S.dq[q.id]>=q.goal){S.dq.done.push(q.id);S.gems+=q.r;snd('win');save();openSub('quests');ui()}});
     b.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>{const a=ACHS.find(z=>z.id===x.dataset.a);if(!S.ach.includes(a.id)&&a.t(S)){S.ach.push(a.id);S.gems+=a.r;snd('win');save();openSub('quests');ui()}});
   }else{
     const tg=(k,t)=>'<div class="tg"><span>'+t+'</span><button class="sw '+(S.set[k]?'on':'')+'" data-k="'+k+'"></button></div>';
-    b.innerHTML='<div class="c2">'+tg('sfx','🔊 Effets sonores')+tg('vib','📳 Vibrations')+tg('fx','✨ Particules et secousses')+'</div>'+
-    '<div class="c2"><h4>💾 Sauvegarde</h4><p>Copiez ce texte pour transférer votre partie sur un autre appareil.</p><textarea id="sv" readonly></textarea><button class="btn sm alt" id="svc" style="margin-top:8px">Copier</button><p style="margin-top:12px">Importer une sauvegarde :</p><textarea id="si"></textarea><button class="btn sm alt" id="sii" style="margin-top:8px">Importer</button></div>'+
-    '<div class="c2"><h4>ℹ️ À propos</h4><p>'+TITLE.main+' · version 2.0 (prototype)<br>Illustrations : Canva · Code : Claude<br>Meilleure vague : '+S.best+' · Ascensions : '+S.asc+' · Ennemis vaincus : '+fmt(S.st.kills)+'</p></div>'+
-    '<div class="c2"><h4>⚠️ Zone dangereuse</h4><button class="btn sm alt" id="rs">Réinitialiser la partie</button></div>';
+    b.innerHTML='<div class="c2">'+tg('sfx','Effets sonores')+tg('vib','Vibrations')+tg('fx','Particules et secousses')+'</div>'+
+    '<div class="c2"><h4>Sauvegarde</h4><p>Copiez ce texte pour transférer votre partie sur un autre appareil.</p><textarea id="sv" readonly></textarea><button class="btn sm alt" id="svc" style="margin-top:8px">Copier</button><p style="margin-top:12px">Importer une sauvegarde :</p><textarea id="si"></textarea><button class="btn sm alt" id="sii" style="margin-top:8px">Importer</button></div>'+
+    '<div class="c2"><h4>À propos</h4><p>'+TITLE.main+' · version 2.0 (prototype)<br>Illustrations : Canva · Code : Claude<br>Meilleure vague : '+S.best+' · Ascensions : '+S.asc+' · Ennemis vaincus : '+fmt(S.st.kills)+'</p></div>'+
+    '<div class="c2"><h4>Zone dangereuse</h4><button class="btn sm alt" id="rs">Réinitialiser la partie</button></div>';
     b.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{S.set[x.dataset.k]=S.set[x.dataset.k]?0:1;x.classList.toggle('on');save();snd('buy')});
     save();try{$('#sv').value=btoa(unescape(encodeURIComponent(JSON.stringify(S))))}catch(e){}
     $('#svc').onclick=()=>{try{navigator.clipboard.writeText($('#sv').value);$('#svc').textContent='Copié ✓'}catch(e){$('#sv').select()}};
@@ -495,25 +489,25 @@ function buildPanel(){
     add('<div class="hero2"><img src="assets/ic_ess.png" alt=""><div><div class="nm">Ascension</div><div class="ds" id="d_asc"></div></div><button class="btn gd" id="b_asc"></button></div>','c2 hot');
     bind('b_asc',ascend);
     head('Talents permanents');
-    TALENTS.forEach(t=>{add('<div class="rr"><div class="rb">'+t.e+'</div><div><div class="nm">'+t.n+' <span id="tl'+t.id+'"></span></div><div class="ds">'+t.d+'</div></div><button class="btn sm" id="b_t'+t.id+'" style="min-width:76px"></button></div>');
+    TALENTS.forEach(t=>{add('<div class="rr"><div class="rb">'+UI(t.e)+'</div><div><div class="nm">'+t.n+' <span id="tl'+t.id+'"></span></div><div class="ds">'+t.d+'</div></div><button class="btn sm" id="b_t'+t.id+'" style="min-width:76px"></button></div>');
       bind('b_t'+t.id,()=>{const c=talCost(t);if(S.souls>=c&&(!t.max||tl(t.id)<t.max)){S.souls-=c;S.tal[t.id]=tl(t.id)+1;snd('up');ui();save()}})});
   }else if(tab==='rel'){
-    add('<div class="hero2"><div class="rb" style="width:60px;height:60px;font-size:34px">✨</div><div><div class="nm">Autel des reliques</div><div class="ds">Invoquez une relique au hasard. Les doublons la renforcent.</div></div></div><div class="gr2" style="margin-top:9px"><button class="btn" id="b_pl"></button><button class="btn gd" id="b_pl10"></button></div>','c2 hot');
+    add('<div class="hero2"><div class="rb" style="width:60px;height:60px">'+UI('rel',48)+'</div><div><div class="nm">Autel des reliques</div><div class="ds">Invoquez une relique au hasard. Les doublons la renforcent.</div></div></div><div class="gr2" style="margin-top:9px"><button class="btn" id="b_pl"></button><button class="btn gd" id="b_pl10"></button></div>','c2 hot');
     bind('b_pl',()=>pull(1));bind('b_pl10',()=>pull(10));
     head('Collection');
-    RELS.forEach((r,i)=>add('<div class="rr"><div class="rb">'+r.e+'</div><div><div class="nm">'+r.n+' <span id="rl'+i+'"></span></div><div class="ds">'+r.d+'</div></div></div>'));
+    RELS.forEach((r,i)=>add('<div class="rr"><div class="rb">'+UI(r.e)+'</div><div><div class="nm">'+r.n+' <span id="rl'+i+'"></span></div><div class="ds">'+r.d+'</div></div></div>'));
   }else if(tab==='exp'){
-    EXPS.forEach((x,j)=>{add('<div class="rr"><div class="rb">'+x.e+'</div><div><div class="nm">'+x.n+'</div><div class="ds" id="d_x'+j+'"></div><div class="mini"><i id="m_x'+j+'"></i></div></div><button class="btn sm" id="b_x'+j+'" style="min-width:82px"></button></div>');bind('b_x'+j,()=>expClick(j))});
+    EXPS.forEach((x,j)=>{add('<div class="rr"><div class="rb">'+UI(x.e)+'</div><div><div class="nm">'+x.n+'</div><div class="ds" id="d_x'+j+'"></div><div class="mini"><i id="m_x'+j+'"></i></div></div><button class="btn sm" id="b_x'+j+'" style="min-width:82px"></button></div>');bind('b_x'+j,()=>expClick(j))});
   }else{
     head('Gemmes');
     const g=document.createElement('div');g.className='gr3';panel.appendChild(g);
     [[80,'0,99 €','g0'],[500,'4,99 €','g1'],[1200,'9,99 €','g2']].forEach(a=>{const d=document.createElement('div');d.className='c2 tl';d.innerHTML=ICO('gem').replace('class="ico"','style="height:46px"')+'<div class="big gm">'+a[0]+'</div><button class="btn sm gd" id="b_'+a[2]+'" style="width:100%">'+a[1]+'</button>';g.appendChild(d);bind('b_'+a[2],()=>iap(a[0],a[1]))});
-    add('<div class="rr"><div class="rb">👑</div><div><div class="nm">Pass nécromant</div><div class="ds">+50% or · +20 gemmes par jour (démo)</div></div><button class="btn sm gd" id="b_pass" style="min-width:86px"></button></div>','c2 gold');
+    add('<div class="rr"><div class="rb">'+UI('pass')+'</div><div><div class="nm">Pass nécromant</div><div class="ds">+50% or · +20 gemmes par jour (démo)</div></div><button class="btn sm gd" id="b_pass" style="min-width:86px"></button></div>','c2 gold');
     bind('b_pass',buyPass);
     head('Boosts');
-    add('<div class="rr"><div class="rb">🔥</div><div><div class="nm">Boost ×2 · 5 min</div><div class="ds">Sans pub</div></div><button class="btn sm" id="b_bst" style="min-width:76px"></button></div>');
+    add('<div class="rr"><div class="rb">'+UI('boost')+'</div><div><div class="nm">Boost ×2 · 5 min</div><div class="ds">Sans pub</div></div><button class="btn sm" id="b_bst" style="min-width:76px"></button></div>');
     bind('b_bst',()=>spendG(20,()=>{S.boost=300}));
-    add('<div class="rr"><div class="rb">⏩</div><div><div class="nm">1 h de gains</div><div class="ds">Avance rapide de votre armée</div></div><button class="btn sm" id="b_skip" style="min-width:76px"></button></div>');
+    add('<div class="rr"><div class="rb">'+UI('skip')+'</div><div><div class="nm">1 h de gains</div><div class="ds">Avance rapide de votre armée</div></div><button class="btn sm" id="b_skip" style="min-width:76px"></button></div>');
     bind('b_skip',()=>spendG(30,()=>{const g=offGain(3600);if(g){S.gold+=g.gold;S.souls+=g.souls;showModal('<span class="g">+'+fmt(g.gold)+' or</span> · <span class="so">+'+g.souls+' âmes</span>',{head:'Avance rapide'})}}));
     head('Skins de squelettes');
     const sk=document.createElement('div');sk.className='gr3';panel.appendChild(sk);
@@ -529,13 +523,13 @@ function ui(){
   const ready=QUESTS.filter(q=>!S.dq.done.includes(q.id)&&S.dq[q.id]>=q.goal).length+ACHS.filter(a=>!S.ach.includes(a.id)&&a.t(S)).length,bd=$('#m_bd');bd.style.display=ready?'':'none';bd.textContent=ready;
   if(cur!=='game')return;
   $('#wavebox').style.display=CH?'none':'';
-  $('#wave').textContent=isBoss(S.wave)?'👑 BOSS · VAGUE '+S.wave:'VAGUE '+S.wave;
+  $('#wave').textContent=isBoss(S.wave)?'BOSS · VAGUE '+S.wave:'VAGUE '+S.wave;
   $('#pips').innerHTML=isBoss(S.wave)?'':Array.from({length:PERWAVE},(_,i)=>'<i class="'+(i<S.k?'f':'')+'"></i>').join('');
   $('#chbar').style.display=CH?'flex':'none';
-  if(CH)$('#chinfo').textContent=(CH.type==='tour'?'🗼 Étage ':'👑 Boss ')+CH.n+' · ⏱ '+fmtT(CH.t);
+  if(CH)$('#chinfo').textContent=(CH.type==='tour'?'Étage ':'Boss ')+CH.n+' · '+fmtT(CH.t);
   $('#boost').style.display=CH?'none':'';
-  $('#boost').textContent=S.boost>0?'🔥 ×2 · '+fmtT(S.boost):'📺 Boost ×2';
-  $('#dpschip').textContent='⚔ '+fmt(dps())+'/s';
+  $('#boost').textContent=S.boost>0?'Boost ×2 · '+fmtT(S.boost):'Boost ×2 · Pub';
+  $('#dpschip').innerHTML=UI('modes',18)+' '+fmt(dps())+'/s';
   $('#s_dps').textContent=fmt(dps());$('#s_tap').textContent=fmt(tapDmg());$('#s_crit').textContent=Math.round(critP()*100)+'%';$('#s_ess').textContent=S.ess;
   // pastilles de navigation
   if(tab==='army'&&$('#ub0'))$('#ub0').style.animation=(S.cnt[0]===0&&S.gold>=10)?'pulse 1s infinite':'';
@@ -548,10 +542,10 @@ function ui(){
     UNITS.forEach((u,i)=>{
       const lock=S.best<u.unlock;$('#u'+i).className='c2'+(lock?' lock':'');
       $('#uc'+i).textContent='×'+S.cnt[i];$('#ul'+i).textContent='Niv. '+S.lvl[i];
-      $('#ud'+i).textContent=lock?'🔒 Débloqué à la vague '+u.unlock:fmt(unitDps(i)*dmgMul())+' dégâts/s';
+      $('#ud'+i).textContent=lock?'Débloqué à la vague '+u.unlock:fmt(unitDps(i)*dmgMul())+' dégâts/s';
       $('#um'+i).style.width=(i<3?Math.min(100,S.cnt[i]/3*100):0)+'%';
       const n=buyMode===0?Math.max(1,maxBuy(i)):buyMode;
-      const bb=$('#ub'+i);bb.innerHTML=lock?'🔒':'Relever ×'+n+'<small>'+ICO('gold')+fmt(buyCost(i,n))+'</small>';bb.disabled=lock||S.gold<buyCost(i,n);
+      const bb=$('#ub'+i);bb.innerHTML=lock?'Verrouillé':'Relever ×'+n+'<small>'+ICO('gold')+fmt(buyCost(i,n))+'</small>';bb.disabled=lock||S.gold<buyCost(i,n);
       const ub=$('#uu'+i);ub.innerHTML='▲ '+fmt(upCost(i));ub.disabled=lock||S.cnt[i]<1||S.gold<upCost(i);
       const fb=$('#uf'+i);fb.style.visibility=i<3?'':'hidden';fb.textContent='Fusion';fb.disabled=lock||S.cnt[i]<3;
     });
@@ -581,7 +575,7 @@ function ui(){
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
 $('#boost').onclick=()=>{
   if(S.boost>0)return;
-  const b=$('#boost');b.disabled=true;b.textContent='📺 Pub simulée…';
+  const b=$('#boost');b.disabled=true;b.textContent='Pub simulée…';
   /* PROD : remplacer par une pub récompensée AdMob (onUserEarnedReward) */
   setTimeout(()=>{S.boost=120;b.disabled=false;ui()},1500);
 };

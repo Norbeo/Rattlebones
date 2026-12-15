@@ -19,3 +19,6 @@ Pubs et achats sont simulés (démo), à remplacer avant publication.
 Le jeu calcule les gains hors ligne au retour du joueur (réserve de 2 h, +1 h par niveau du talent Veillée).
 Dans l'appli mobile, `@capacitor/local-notifications` prévient le joueur quand la réserve est pleine ou qu'une expédition est terminée.
 Après `npx cap sync`, ajouter la permission POST_NOTIFICATIONS sur Android 13+.
+
+## Installer comme une appli (PWA)
+Sur https://norbeo.github.io/Rattlebones/ (attention au R majuscule) : Chrome/Android > menu > « Installer l'application », Safari/iPhone > Partager > « Sur l'écran d'accueil ». L'icône est celle du jeu (`icons/`) et le jeu fonctionne ensuite hors connexion (`sw.js`).

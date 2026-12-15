@@ -14,3 +14,8 @@ Idle RPG mobile dark-cute : on relève des squelettes, on les fusionne et on les
 
 Le titre se change dans la constante `TITLE` en haut du script.
 Pubs et achats sont simulés (démo), à remplacer avant publication.
+
+## Hors ligne et notifications
+Le jeu calcule les gains hors ligne au retour du joueur (réserve de 2 h, +1 h par niveau du talent Veillée).
+Dans l'appli mobile, `@capacitor/local-notifications` prévient le joueur quand la réserve est pleine ou qu'une expédition est terminée.
+Après `npx cap sync`, ajouter la permission POST_NOTIFICATIONS sur Android 13+.

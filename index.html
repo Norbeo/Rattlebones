@@ -303,7 +303,7 @@ function loadAssets(done){
 const ok=im=>im&&im.complete&&im.naturalWidth>0;
 
 /* ===== COMBAT ===== */
-let foe=null,pops=[],pts=[],acc=0,accT=0,shake=0,flash=0,novaFx=0;
+let gift=null,giftT=40,foe=null,pops=[],pts=[],acc=0,accT=0,shake=0,flash=0,novaFx=0;
 function spawn(){
   if(CH){const b=CH.type==='boss',lv=CH.base+CH.n*(b?3:1.2),hp=hpOf(lv,b);foe={hp,max:hp,boss:b,i:b?CH.n%4:Math.floor(CH.n/3)%6};return}
   const b=isBoss(S.wave),hp=hpOf(S.wave,b);
@@ -324,6 +324,14 @@ function kill(){
   spawn();ui();
 }
 function hit(d){if(!foe)return;foe.hp-=d;flash=.08;if(foe.hp<=0)kill()}
+function collectGift(){
+  gift=null;giftT=70+Math.random()*50;
+  const g=offGain(600)||{gold:goldOf(S.wave,false)*15*goldMul(),souls:0},gems=Math.random()<.3?1:0;
+  S.gold+=g.gold;S.souls+=Math.max(1,g.souls>0?1:0);S.gems+=gems;snd('win');vib(20);burst(14,'#7fe3d0');
+  showModal('<span class="g">+'+fmt(g.gold)+' or</span> · <span class="so">+1 âme</span>'+(gems?' · <span class="gm">+1 gemme</span>':''),
+    {head:'Esprit généreux',label:'📺 Doubler (pub simulée)',fn:()=>{/* PROD : pub récompensée AdMob */S.gold+=g.gold;ui()}});
+  ui();
+}
 function useSkill(k){
   if(cur!=='game'||skt[k]>0)return;
   if(k==='nova'){const d=Math.max(tapDmg()*25,dps()*12);skt.nova=SKILL.nova.cd;novaFx=.5;shake=.35;snd('nova');vib(30);pops.push({t:'NOVA '+fmt(d),x:520,y:130,l:1.4,c:'#b9a7ff',big:1});hit(d)}
@@ -530,6 +538,7 @@ function ui(){
   $('#dpschip').textContent='⚔ '+fmt(dps())+'/s';
   $('#s_dps').textContent=fmt(dps());$('#s_tap').textContent=fmt(tapDmg());$('#s_crit').textContent=Math.round(critP()*100)+'%';$('#s_ess').textContent=S.ess;
   // pastilles de navigation
+  if(tab==='army'&&$('#ub0'))$('#ub0').style.animation=(S.cnt[0]===0&&S.gold>=10)?'pulse 1s infinite':'';
   $('#d_army').classList.toggle('on',UNITS.some((u,i)=>S.best>=u.unlock&&S.gold>=buyCost(i,1)&&i<2&&S.cnt[i]<1));
   $('#d_tal').classList.toggle('on',essGain()>0||TALENTS.some(t=>(!t.max||tl(t.id)<t.max)&&S.souls>=talCost(t)));
   $('#d_rel').classList.toggle('on',S.gems>=30);
@@ -580,7 +589,9 @@ $('#boost').onclick=()=>{
 /* ===== RENDU ===== */
 const cv=$('#cv'),cx=cv.getContext('2d'),W=720,H=400;
 cv.addEventListener('pointerdown',e=>{
-  const r=cv.getBoundingClientRect();let d=tapDmg()*(S.boost>0?2:1)*(frz>0?2:1);const crit=Math.random()<critP();if(crit)d*=3;
+  const r=cv.getBoundingClientRect();
+  if(gift){const gx=(e.clientX-r.left)*W/r.width,gy=(e.clientY-r.top)*H/r.height;
+    if(Math.hypot(gx-gift.x,gy-gift.y)<60){collectGift();return}}let d=tapDmg()*(S.boost>0?2:1)*(frz>0?2:1);const crit=Math.random()<critP();if(crit)d*=3;
   hit(d);track('taps');snd('tap');vib(5);
   pops.push({t:(crit?'CRIT ':'')+fmt(d),x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height,l:1,c:crit?'#ffd23f':'#fff',big:crit});shake=crit?.15:.06;
 });
@@ -610,6 +621,8 @@ function draw(tm){
     cx.fillStyle='#000c';cx.fillRect(bx-3,by-3,w+6,15);cx.fillStyle=bs?'#ff5d73':'#e0533d';cx.fillRect(bx,by,w*Math.max(0,foe.hp/foe.max),9);
     cx.font='bold 13px Nunito,system-ui';cx.lineWidth=3;cx.strokeStyle='#0b0813';const nm=bs?BOSSNM[foe.i]:FOEN[foe.i];cx.strokeText(nm,x,by-10);cx.fillStyle='#fff';cx.fillText(nm,x,by-10);
   }
+  if(gift&&ok(A.ic_soul)){const p=1+Math.sin(tm/150)*.08,sz=58*p;cx.save();cx.shadowColor='#7fe3d0';cx.shadowBlur=22;cx.drawImage(A.ic_soul,gift.x-sz/2,gift.y-sz/2,sz,sz);cx.restore();
+    cx.font='14px "Lilita One",system-ui';cx.lineWidth=4;cx.strokeStyle='#120a1f';cx.strokeText('Touche-moi !',gift.x,gift.y+42);cx.fillStyle='#fff';cx.fillText('Touche-moi !',gift.x,gift.y+42)}
   if(novaFx>0){cx.globalAlpha=Math.min(1,novaFx*2);cx.strokeStyle='#b9a7ff';cx.lineWidth=10;cx.beginPath();cx.arc(560,250,(0.5-novaFx)*900,0,7);cx.stroke();cx.globalAlpha=1}
   pts.forEach(p=>{cx.globalAlpha=Math.max(0,p.l);cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,5,0,7);cx.fill()});cx.globalAlpha=1;
   pops.forEach(p=>{cx.globalAlpha=Math.max(0,Math.min(1,p.l));cx.font=(p.big?'28':'22')+'px "Lilita One",system-ui';cx.lineWidth=5;cx.strokeStyle='#120a1f';cx.strokeText(p.t,p.x,p.y);cx.fillStyle=p.c;cx.fillText(p.t,p.x,p.y)});cx.globalAlpha=1;
@@ -625,6 +638,8 @@ function loop(tm){
     if(accT>=.7){if(acc>0)pops.push({t:fmt(acc),x:560+Math.random()*60,y:170,l:1,c:'#b9a7ff'});acc=0;accT=0}
     pops.forEach(p=>{p.y-=28*dt;p.l-=dt*1.1});pops=pops.filter(p=>p.l>0);
     pts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=560*dt;p.l-=dt*1.4});pts=pts.filter(p=>p.l>0);
+    if(!CH){giftT-=dt;if(!gift&&giftT<=0)gift={x:-40,y:80,p:0};
+      if(gift){gift.p+=dt;gift.x+=62*dt;gift.y=85+Math.sin(gift.p*2.2)*22;if(gift.x>W+50){gift=null;giftT=60}}}
     shake=Math.max(0,shake-dt);flash=Math.max(0,flash-dt);novaFx=Math.max(0,novaFx-dt);
     draw(tm);
   }
@@ -639,16 +654,27 @@ function loop(tm){
 }
 setInterval(()=>{if(cur==='game'||cur==='menu')ui()},400);
 setInterval(save,5000);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else{if(!CH)offline();S.last=Date.now()}});
-window.addEventListener('pagehide',save);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){save();schedNotifs()}else{if(!CH)offline();S.last=Date.now()}});
+window.addEventListener('pagehide',()=>{save();schedNotifs()});
 
-/* ===== DEMARRAGE ===== */
+/* ===== NOTIFICATIONS LOCALES (Capacitor ; ignorées sur le web) ===== */
+const LN=()=>{try{return window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications}catch(e){return null}};
+async function askNotif(){const l=LN();if(l)try{await l.requestPermissions()}catch(e){}}
+async function schedNotifs(){
+  const l=LN();if(!l)return;
+  try{
+    await l.cancel({notifications:[1,2,3,4].map(id=>({id}))});
+    const now=Date.now(),list=[{id:1,title:TITLE.main,body:'Ton armée a rempli sa réserve : reviens récolter l’or !',schedule:{at:new Date(now+(7200+3600*tl('off'))*1000)}}];
+    S.exp.forEach((t,j)=>{if(t>now)list.push({id:2+j,title:TITLE.main,body:'Expédition « '+EXPS[j].n+' » terminée : récolte tes âmes !',schedule:{at:new Date(t)}})});
+    await l.schedule({notifications:list});
+  }catch(e){}
+}
 document.querySelectorAll('.logo b').forEach(x=>x.textContent=TITLE.main);document.querySelectorAll('.logo small').forEach(x=>x.textContent=TITLE.sub);document.title=TITLE.main;
 $('#tip').textContent=TIPS[Math.floor(Math.random()*TIPS.length)];
 spawn();buildPanel();
 loadAssets(()=>{
   setTimeout(()=>{$('#pbw').style.display='none';const b=$('#startb');b.style.display='block';
-    b.onclick=()=>{snd('up');daily();offline();goto('menu')};},400);
+    b.onclick=()=>{snd('up');askNotif();daily();offline();goto('menu')};},400);
 });
 requestAnimationFrame(loop);
 </script>

@@ -1,8 +1,8 @@
 {
-  "name": "necromancien-oisif",
+  "name": "rattlebones",
   "version": "0.2.0",
   "private": true,
-  "description": "Idle RPG dark fantasy - Nécromancien Oisif",
+  "description": "Rattlebones - Idle Necro RPG",
   "scripts": {
     "sync": "npx cap sync",
     "android": "npx cap open android",
@@ -15,7 +15,8 @@
     "@capacitor/app": "latest",
     "@capacitor/haptics": "latest",
     "@capacitor/status-bar": "latest",
-    "@capacitor/splash-screen": "latest"
+    "@capacitor/splash-screen": "latest",
+    "@capacitor/local-notifications": "latest"
   },
   "devDependencies": {
     "@capacitor/cli": "latest"

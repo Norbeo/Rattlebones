@@ -11,6 +11,7 @@ Idle RPG mobile dark-cute : on relève des squelettes, on les fusionne et on les
 - `index.html` : tout le jeu (HTML/JS/CSS, un seul fichier)
 - `fonts.css` : polices intégrées (Lilita One, Nunito, licence OFL)
 - `sw.js` : hors connexion ; changer `V` à chaque mise à jour des images
+- `tools/musique.js` : code qui a généré la musique (composition originale)
 - `assets/` : illustrations (sprites, fonds, icônes)
 - `mobile/` : packaging Capacitor et checklist stores
 

@@ -5,10 +5,12 @@ Idle RPG mobile dark-cute : on relève des squelettes, on les fusionne et on les
 ## Jouer / télécharger
 - **En ligne** : activer GitHub Pages (Settings > Pages > Branch `main` / root), le jeu est servi depuis `index.html`.
 - **En local** : télécharger le dépôt (Code > Download ZIP), puis lancer un petit serveur dans le dossier : `python3 -m http.server 8000` et ouvrir http://localhost:8000
-- **Mobile (APK/IPA)** : voir `mobile/` (Capacitor). Copier `index.html` et `assets/` dans `www/`.
+- **Mobile (APK/IPA)** : voir `mobile/` (Capacitor). Copier `index.html`, `fonts.css` et `assets/` dans `mobile/www/`.
 
 ## Structure
 - `index.html` : tout le jeu (HTML/JS/CSS, un seul fichier)
+- `fonts.css` : polices intégrées (Lilita One, Nunito, licence OFL)
+- `sw.js` : hors connexion ; changer `V` à chaque mise à jour des images
 - `assets/` : illustrations (sprites, fonds, icônes)
 - `mobile/` : packaging Capacitor et checklist stores
 

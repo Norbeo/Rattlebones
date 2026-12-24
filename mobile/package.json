@@ -1,10 +1,11 @@
 {
   "name": "rattlebones",
-  "version": "0.2.0",
+  "version": "2.4.0",
   "private": true,
   "description": "Rattlebones - Idle Necro RPG",
   "scripts": {
-    "sync": "npx cap sync",
+    "build": "node build.js",
+    "sync": "node build.js && npx cap sync",
     "android": "npx cap open android",
     "ios": "npx cap open ios"
   },

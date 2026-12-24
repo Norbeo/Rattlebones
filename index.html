@@ -231,7 +231,7 @@ const UNITS=[
  {n:'Dragon d’os',img:'u5',c:'#ff8a5c',dps:4500,cost:60000000,unlock:80,h:132}];
 const LASTU=UNITS.length-1;
 const FOEN=['Rat des tombes','Chauve-souris','Loup spectral','Araignée','Troll','Diablotin'];
-const BOSSNM=['Dragon rouge','Seigneur démon','Kraken','Chevalier de la mort'];
+const BOSSNM=['Dragon ancestral','Seigneur démon','Kraken','Chevalier de la mort'];
 const TALENTS=[
  {id:'gold',n:'Avidité',e:'t_gold',d:'+15 % or par niveau',base:2,g:1.7},
  {id:'dmg',n:'Puissance',e:'t_dmg',d:'+15 % dégâts par niveau',base:2,g:1.7},
@@ -269,7 +269,8 @@ const TIPS=['Fusionnez 3 unités pour passer au palier supérieur.','Les âmes f
 const BOSSN=10,PERWAVE=5,BOSST=30,BUYG=1.12,UPG=2.6,LVG=1.5,OFFRATE=.5;
 const SKILL={nova:{cd:25},frz:{cd:60,dur:8}};
 const hpOf=(w,b)=>18*Math.pow(1.17,w-1)*(b?8:1);
-const ZONES=[['Cimetière oublié',null],['Cimetière maudit','#1f9a5c'],['Cimetière sanglant','#c02a4a'],['Cimetière gelé','#2a7fd0']];
+/* nom, image, ambiance [couleur, vitesse x, vitesse y, taille] */
+const ZONES=[['Cimetière oublié','bg',['#b9a7ff',8,-10,2]],['Marais des feux follets','z_swamp',['#7dffb0',14,-16,3]],['Crypte des ancêtres','z_crypt',['#a99ad0',5,7,1.8]],['Citadelle en flammes','z_citadel',['#ff9a4a',26,-46,2.6]],['Désert de glace','z_ice',['#ffffff',-24,52,3]]];
 const zoneOf=w=>Math.floor((w-1)/BOSSN)%ZONES.length;
 const goldOf=(w,b)=>4*Math.pow(1.15,w-1)*(b?5:1);
 
@@ -351,6 +352,7 @@ const A={},AS={bg:'bg.jpg',hero:'hero.webp'};
 UNITS.forEach((u,i)=>AS['u'+i]='u'+i+'.webp');
 for(let i=0;i<6;i++)AS['f'+i]='f'+i+'.webp';
 for(let i=0;i<4;i++)AS['b'+i]='b'+i+'.webp';
+ZONES.forEach(z=>{if(!AS[z[1]])AS[z[1]]=z[1]+'.webp'});
 ['gold','soul','gem','ess'].forEach(k=>AS['ic_'+k]='ic_'+k+'.webp');
 function loadAssets(done){
   const ks=Object.keys(AS);let n=0;
@@ -589,7 +591,7 @@ function openSub(n){
     const tg=(k,t)=>'<div class="tg"><span>'+t+'</span><button class="sw '+(S.set[k]?'on':'')+'" data-k="'+k+'"></button></div>';
     b.innerHTML='<div class="c2">'+tg('mus','Musique')+tg('sfx','Effets sonores')+(navigator.vibrate?tg('vib','Vibrations'):'')+tg('fx','Particules et secousses')+tg('eco','Économie de batterie')+'</div>'+
     '<div class="c2"><h4>Sauvegarde</h4><p>Copiez ce texte pour transférer votre partie sur un autre appareil.</p><textarea id="sv" readonly></textarea><button class="btn sm alt" id="svc" style="margin-top:8px">Copier</button><p style="margin-top:12px">Importer une sauvegarde :</p><textarea id="si"></textarea><button class="btn sm alt" id="sii" style="margin-top:8px">Importer</button></div>'+
-    '<div class="c2"><h4>À propos</h4><p>'+TITLE.main+' · version 2.4 (prototype)<br>Illustrations : Canva · Code : Claude<br>Meilleure vague : '+S.best+' · Ascensions : '+S.asc+' · Ennemis vaincus&nbsp;: '+fmt(S.st.kills)+'</p></div>'+
+    '<div class="c2"><h4>À propos</h4><p>'+TITLE.main+' · version 2.5 (prototype)<br>Illustrations : Canva · Code : Claude<br>Meilleure vague : '+S.best+' · Ascensions : '+S.asc+' · Ennemis vaincus&nbsp;: '+fmt(S.st.kills)+'</p></div>'+
     '<div class="c2"><h4>Zone dangereuse</h4><button class="btn sm alt" id="rs">Réinitialiser la partie</button></div>';
     b.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{S.set[x.dataset.k]=S.set[x.dataset.k]?0:1;x.classList.toggle('on');save();snd('buy');if(x.dataset.k==='mus')musicSync()});
     save();try{$('#sv').value=btoa(unescape(encodeURIComponent(JSON.stringify(S))))}catch(e){}
@@ -750,14 +752,27 @@ const VAR=[null,'#38a86a','#c8407a'];
 const foeImg=f=>f.el?tint(tintKey(foeKey(f)),'color','#ffb800',.9):f.v?tint(foeKey(f),'color',VAR[f.v],.5):A[foeKey(f)];
 function foeX(k,b){const im=A[k],fw=ok(im)?im.naturalWidth*foeH(b)/im.naturalHeight:100;return[Math.min(b?585:620,W-10-fw/2),fw]}
 function army(){const caps=[5,4,4,3,2,2],L=[];for(let t=LASTU;t>=0;t--)for(let j=0;j<Math.min(S.cnt[t],caps[t]);j++)L.push(t);return L.slice(0,14).reverse()}
+/* décor : fondu entre deux zones + particules d'ambiance */
+let zNow=-1,zOld=-1,zFade=0,amb=[];
+function drawAmb(tm,dt){
+  if(!S.set.fx)return;const[c,vx,vy,r]=ZONES[zNow][2];cx.fillStyle=c;
+  amb.forEach(a=>{a.x+=(vx+Math.sin(tm/900+a.p)*12)*dt;a.y+=vy*dt*(.6+a.p/10);if(a.x>W+8)a.x=-8;if(a.x<-8)a.x=W+8;if(a.y>HH+8)a.y=-8;if(a.y<-8)a.y=HH+8;
+    cx.globalAlpha=.35+.35*Math.sin(tm/500+a.p*3);cx.beginPath();cx.arc(a.x,a.y,r*(.6+a.p/10),0,7);cx.fill()});cx.globalAlpha=1;
+}
+let drawT=0;
 function draw(tm){
+  const ddt=Math.min(.1,Math.max(0,(tm-drawT)/1000));drawT=tm;zFade=Math.max(0,zFade-ddt/.8);
   cx.save();cx.scale(K,K);
   if(shake>0&&S.set.fx)cx.translate((Math.random()-.5)*8*shake*4,(Math.random()-.5)*8*shake*4);
-  if(ok(A.bg)){const zc=ZONES[zoneOf(CH?CH.base:S.wave)][1],b=zc?tint('bg','hue',zc,.85):A.bg,s=Math.max((W+12)/A.bg.naturalWidth,(HH+12)/A.bg.naturalHeight),w=A.bg.naturalWidth*s,h=A.bg.naturalHeight*s;cx.drawImage(b,(W-w)/2,HH+6-h,w,h)}
+  const zn=CH?(CH.type==='tour'?2:3):zoneOf(S.wave);
+  if(zn!==zNow){zOld=zNow;zNow=zn;zFade=zOld<0?0:1;amb=Array.from({length:22},()=>({x:Math.random()*W,y:Math.random()*HH,p:Math.random()*7}))}
+  const bgd=(i,al)=>{const im=A[ZONES[i][1]];if(!ok(im))return;const q=Math.max((W+12)/im.naturalWidth,(HH+12)/im.naturalHeight),w=im.naturalWidth*q,h=im.naturalHeight*q;cx.globalAlpha=al;cx.drawImage(im,(W-w)/2,HH+6-h,w,h);cx.globalAlpha=1};
+  if(ok(A[ZONES[zn][1]])){bgd(zn,1);if(zFade>0&&zOld>=0)bgd(zOld,zFade)}
   else{cx.fillStyle='#1d1430';cx.fillRect(0,0,W,HH)}
   cx.textAlign='center';cx.textBaseline='middle';
   const bob=(i,s)=>Math.sin(tm/280+i*1.7)*s,lunge=Math.max(0,Math.sin(tm/160))*7;
   if(frz>0){cx.fillStyle='#ffd16622';cx.fillRect(-9,-9,W+18,HH+18)}
+  drawAmb(tm,ddt);
   spr(A.hero,96,306+bob(0,2),180);
   army().map((t,i)=>({t,i,row:i%3,col:Math.floor(i/3)})).sort((a,b)=>a.row-b.row).forEach(o=>{
     const y=238+o.row*26+bob(o.i,3),x=196+o.col*(foe&&foe.boss?40:48)+o.row*18+(foe?lunge*(frz>0?1.6:1):0);

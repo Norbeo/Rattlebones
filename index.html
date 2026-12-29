@@ -240,7 +240,9 @@ const UNITS=[
  {n:'Chevalier d’os',img:'u4',c:'#5ff5c0',dps:700,cost:1500000,unlock:45,h:128},
  {n:'Dragon d’os',img:'u5',c:'#ff8a5c',dps:4500,cost:60000000,unlock:80,h:132}];
 const LASTU=UNITS.length-1;
-const FOEN=['Rat des tombes','Chauve-souris','Loup spectral','Araignée','Troll','Diablotin'];
+const FOEN=['Rat des tombes','Chauve-souris','Loup spectral','Araignée','Troll','Diablotin','Crapaud toxique','Momie','Gargouille','Chiot des enfers','Yéti','Golem de cristal'];
+/* ennemis de chaque monde (même ordre que ZONES), 3 vagues chacun */
+const ZFOES=[[0,1,2],[6,3,4],[7,0,3],[8,9,5],[10,2,11]];
 const BOSSNM=['Dragon ancestral','Seigneur démon','Kraken','Chevalier de la mort'];
 const TALENTS=[
  {id:'gold',n:'Avidité',e:'t_gold',d:'+15 % or par niveau',base:2,g:1.7},
@@ -279,7 +281,11 @@ const CREA=[
  {n:'Rat des tombes',k:'gold',v:.1,d:'or',p:1},{n:'Chauve-souris',k:'crit',v:.02,d:'coup critique',p:1},{n:'Loup spectral',k:'dmg',v:.08,d:'dégâts',p:1},
  {n:'Araignée',k:'time',v:2,d:' s contre les boss'},{n:'Troll',k:'off',v:.12,d:'gains en ton absence',p:1},{n:'Diablotin',k:'soul',v:.02,d:'chance d’âme',p:1},
  {n:'Dragon ancestral',k:'dmg',v:.12,d:'dégâts',p:1,b:1},{n:'Seigneur démon',k:'boss',v:.15,d:'dégâts aux boss',p:1,b:1},
- {n:'Kraken',k:'cd',v:.06,d:'recharge des compétences',p:1,b:1},{n:'Chevalier de la mort',k:'gold',v:.18,d:'or',p:1,b:1}];
+ {n:'Kraken',k:'cd',v:.06,d:'recharge des compétences',p:1,b:1},{n:'Chevalier de la mort',k:'gold',v:.18,d:'or',p:1,b:1},
+ /* ajoutés en 3.1 : toujours à la suite, les sauvegardes suivent cet ordre */
+ {n:'Crapaud toxique',k:'soul',v:.025,d:'chance d’âme',p:1},{n:'Momie',k:'off',v:.14,d:'gains en votre absence',p:1},{n:'Gargouille',k:'time',v:3,d:' s contre les boss'},
+ {n:'Chiot des enfers',k:'dmg',v:.1,d:'dégâts',p:1},{n:'Yéti',k:'crit',v:.025,d:'coup critique',p:1},{n:'Golem de cristal',k:'gold',v:.12,d:'or',p:1}];
+const creaOf=f=>f.boss?6+f.i:f.i<6?f.i:f.i+4;
 CREA.forEach(c=>c.d=c.d.replace('ton absence','votre absence'));
 const TIERS=[[25,100,400,1500,6000,25000],[3,10,25,60,150,400]],FAMLV=2; /* familier réveillé au niveau 2 */
 const COST=[
@@ -293,7 +299,7 @@ const ACHS=[
  {id:'e1',n:'25 ennemis dorés vaincus',r:60,t:s=>s.st.el>=25},
  {id:'a1',n:'Première ascension',r:50,t:s=>s.asc>=1},{id:'a2',n:'5 ascensions',r:150,t:s=>s.asc>=5},{id:'a3',n:'20 ascensions',r:300,t:s=>s.asc>=20},
  {id:'t1',n:'Tour des âmes : étage 15',r:40,t:s=>s.hs.tour>=15},{id:'b1',n:'Chasse aux boss : 4 boss',r:40,t:s=>s.hs.boss>=4},
- {id:'fa1',n:'Premier familier réveillé',r:30,t:()=>famN()>=1},{id:'fa5',n:'5 familiers réveillés',r:100,t:()=>famN()>=5},{id:'fa10',n:'Tous les familiers réveillés',r:300,t:()=>famN()>=10},
+ {id:'fa1',n:'Premier familier réveillé',r:30,t:()=>famN()>=1},{id:'fa5',n:'5 familiers réveillés',r:100,t:()=>famN()>=5},{id:'fa10',n:'10 familiers réveillés',r:300,t:()=>famN()>=10},{id:'fa16',n:'Les 16 familiers réveillés',r:500,t:()=>famN()>=16},
  {id:'cb1',n:'Série de 50 frappes',r:25,t:s=>s.st.combo>=50},
  {id:'r1',n:'10 reliques invoquées',r:30,t:s=>s.pulls>=10},{id:'l1',n:'Liche recrutée',r:25,t:s=>s.cnt[3]>0},
  {id:'c1',n:'Chevalier d’os recruté',r:60,t:s=>s.cnt[4]>0},{id:'d1',n:'Dragon d’os recruté',r:150,t:s=>s.cnt[5]>0}];
@@ -399,7 +405,7 @@ document.addEventListener('pointerup',()=>{if(AC&&AC.state!=='running'&&!documen
 /* ===== IMAGES ===== */
 const A={},AS={bg:'bg.jpg',hero:'hero.webp'};
 UNITS.forEach((u,i)=>AS['u'+i]='u'+i+'.webp');
-for(let i=0;i<6;i++)AS['f'+i]='f'+i+'.webp';
+for(let i=0;i<FOEN.length;i++)AS['f'+i]='f'+i+'.webp';
 for(let i=0;i<4;i++)AS['b'+i]='b'+i+'.webp';
 for(let i=1;i<6;i++)AS['hero'+i]='hero'+i+'.webp';
 CREA.forEach((_,i)=>AS['fam'+i]='fam/'+i+'.webp');
@@ -423,10 +429,10 @@ function tint(k,mode,c,al){
 let cb=0,cbT=0; /* série de frappes */
 let lostAt=0,dead=[],gift=null,giftT=40,foe=null,pops=[],pts=[],acc=0,accT=0,shake=0,flash=0,novaFx=0;
 function spawn(){
-  if(CH){const b=CH.type==='boss',lv=CH.base+CH.n*(b?3:1.2),hp=hpOf(lv,b);foe={hp,max:hp,boss:b,i:b?CH.n%4:Math.floor(CH.n/3)%6,age:0};return}
+  if(CH){const b=CH.type==='boss',lv=CH.base+CH.n*(b?3:1.2),hp=hpOf(lv,b);foe={hp,max:hp,boss:b,i:b?CH.n%4:Math.floor(CH.n/3)%FOEN.length,age:0};return}
   const b=isBoss(S.wave),el=!b&&S.wave>5&&Math.random()<(evId==='elite'?.15:.05),hp=hpOf(S.wave,b)*(el?3:1);
   /* v : variante de couleur quand les mêmes ennemis reviennent plus loin */
-  foe={hp,max:hp,boss:b,el,v:Math.floor((S.wave-1)/(b?40:18))%3,i:b?Math.floor(S.wave/BOSSN-1)%4:Math.floor((S.wave-1)/3)%6,age:0};
+  foe={hp,max:hp,boss:b,el,v:Math.floor((S.wave-1)/(b?40:50))%3,i:b?Math.floor(S.wave/BOSSN-1)%4:ZFOES[zoneOf(S.wave)][Math.floor(((S.wave-1)%BOSSN)/3)%3],age:0};
 }
 function burst(n,c){if(!S.set.fx||cur!=='game'||pts.length>90)return;for(let i=0;i<n;i++)pts.push({x:620,y:250,vx:(Math.random()-.5)*300,vy:-140-Math.random()*220,l:1,c})}
 const gOf=f=>goldOf(S.wave,f.boss)*goldMul()*(f.el?6:1);
@@ -435,7 +441,7 @@ function kill(){
   /* armée très supérieure : la vague entière tombe d'un coup (retour rapide après une Ascension) */
   const n=!CH&&!foe.boss&&!foe.el&&dps()>foe.max*20?PERWAVE-S.k:1;
   track('kills',n);
-  {const ci=foe.boss?6+foe.i:foe.i,l0=crLv(ci);S.bst[ci]+=n;const l1=crLv(ci);if(l1>l0){refreshFam();toast(l0<FAMLV&&l1>=FAMLV?'Familier réveillé : '+CREA[ci].n+' !':CREA[ci].n+' niveau '+l1+' · dégâts +3 %',ci);snd('win');if(S.fam<0&&l1>=FAMLV){S.fam=ci;refreshFam()}}}
+  {const ci=creaOf(foe),l0=crLv(ci);S.bst[ci]+=n;const l1=crLv(ci);if(l1>l0){refreshFam();toast(l0<FAMLV&&l1>=FAMLV?'Familier réveillé : '+CREA[ci].n+' !':CREA[ci].n+' niveau '+l1+' · dégâts +3 %',ci);snd('win');if(S.fam<0&&l1>=FAMLV){S.fam=ci;refreshFam()}}}
   if(cur==='game'&&dead.length<4)dead.push({k:foeKey(foe),im:foeImg(foe),boss:foe.boss,l:1});
   if(CH){CH.n++;pops.push({t:CH.type==='boss'?'Boss !':'Étage '+CH.n,x:560,y:90,l:1,c:'#fff'});burst(12,'#ffd166');snd(foe.boss?'boss':'kill');spawn();uiDirty=true;return}
   const g=gOf(foe)*n;S.gold+=g;pops.push({t:'+'+fmt(g),x:630,y:100,l:1,c:'#ffd166'});burst(foe.boss?26:9,'#ffd166');
@@ -635,8 +641,8 @@ function openColl(b){
   const tb=[['fam','Familiers'],['cos','Apparence']];
   let h='<div class="seg">'+tb.map(t=>'<button data-t="'+t[0]+'" class="'+(collTab===t[0]?'on':'')+'">'+t[1]+'</button>').join('')+'</div>';
   if(collTab==='fam'){
-    h+='<div class="ds" style="text-align:center">Chaque niveau de créature : <b class="g">+3 % de dégâts</b> pour toujours (total +'+bstSum*3+' %).<br>Au niveau '+FAMLV+', son esprit devient un familier.</div><div class="gr2">';
-    CREA.forEach((c,i)=>{const l=crLv(i),T=TIERS[c.b?1:0],nx=T[l],pv=l?T[l-1]:0,own=l>=FAMLV,on=S.fam===i&&own;
+    h+='<div class="ds" style="text-align:center">Familiers réveillés : <b class="so">'+famN()+'/'+CREA.length+'</b><br>Chaque niveau de créature : <b class="g">+3 % de dégâts</b> pour toujours (total +'+bstSum*3+' %).<br>Au niveau '+FAMLV+', son esprit devient un familier.</div><div class="gr2">';
+    CREA.map((c,i)=>[c,i]).sort((x,y)=>(x[0].b||0)-(y[0].b||0)).forEach(([c,i])=>{const l=crLv(i),T=TIERS[c.b?1:0],nx=T[l],pv=l?T[l-1]:0,own=l>=FAMLV,on=S.fam===i&&own;
       h+='<div class="c2 tl fm'+(on?' hot':'')+'"><img src="assets/fam/'+i+'.webp" alt="" class="'+(own?'':'sil')+'"><div class="nm" style="font-size:15px">'+(S.bst[i]?c.n:'???')+'</div><div class="ds">'+(own?'<b class="up">'+bonusTxt(c,l)+'</b>':'Niveau '+l+'/'+FAMLV)+'</div><div class="prog" style="width:100%"><i style="width:'+(nx?Math.min(100,(S.bst[i]-pv)/(nx-pv)*100):100)+'%"></i></div><div class="ds">Niv. '+l+' · '+(nx?fmt(S.bst[i])+'/'+fmt(nx)+' vaincus':'MAX')+'</div>'+(own?'<button class="btn sm '+(on?'alt':'')+'" data-f="'+i+'" style="width:100%">'+(on?'Équipé ✓':'Équiper')+'</button>':'')+'</div>'});
     h+='</div>';
   }else{
@@ -686,7 +692,7 @@ function openSub(n){
     const tg=(k,t)=>'<div class="tg"><span>'+t+'</span><button class="sw '+(S.set[k]?'on':'')+'" data-k="'+k+'"></button></div>';
     b.innerHTML='<div class="c2">'+tg('mus','Musique')+tg('sfx','Effets sonores')+(navigator.vibrate?tg('vib','Vibrations'):'')+tg('fx','Particules et secousses')+tg('eco','Économie de batterie')+'</div>'+
     '<div class="c2"><h4>Sauvegarde</h4><p>Copiez ce texte pour transférer votre partie sur un autre appareil.</p><textarea id="sv" readonly></textarea><button class="btn sm alt" id="svc" style="margin-top:8px">Copier</button><p style="margin-top:12px">Importer une sauvegarde :</p><textarea id="si"></textarea><button class="btn sm alt" id="sii" style="margin-top:8px">Importer</button></div>'+
-    '<div class="c2"><h4>À propos</h4><p>'+TITLE.main+' · version 3.0 (prototype)<br>Illustrations : Canva · Code : Claude<br>Meilleure vague : '+S.best+' · Ascensions : '+S.asc+' · Ennemis vaincus&nbsp;: '+fmt(S.st.kills)+'</p></div>'+
+    '<div class="c2"><h4>À propos</h4><p>'+TITLE.main+' · version 3.1 (prototype)<br>Illustrations : Canva · Code : Claude<br>Meilleure vague : '+S.best+' · Ascensions : '+S.asc+' · Ennemis vaincus&nbsp;: '+fmt(S.st.kills)+'</p></div>'+
     '<div class="c2"><h4>Zone dangereuse</h4><button class="btn sm alt" id="rs">Réinitialiser la partie</button></div>';
     b.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{S.set[x.dataset.k]=S.set[x.dataset.k]?0:1;x.classList.toggle('on');save();snd('buy');if(x.dataset.k==='mus')musicSync()});
     save();try{$('#sv').value=btoa(unescape(encodeURIComponent(JSON.stringify(S))))}catch(e){}

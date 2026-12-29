@@ -243,7 +243,10 @@ const LASTU=UNITS.length-1;
 const FOEN=['Rat des tombes','Chauve-souris','Loup spectral','Araignée','Troll','Diablotin','Crapaud toxique','Momie','Gargouille','Chiot des enfers','Yéti','Golem de cristal'];
 /* ennemis de chaque monde (même ordre que ZONES), 3 vagues chacun */
 const ZFOES=[[0,1,2],[6,3,4],[7,0,3],[8,9,5],[10,2,11]];
-const BOSSNM=['Dragon ancestral','Seigneur démon','Kraken','Chevalier de la mort'];
+const BOSSNM=['Dragon ancestral','Seigneur démon','Kraken','Chevalier de la mort','Fossoyeur géant','Hydre des marais','Pharaon maudit','Seigneur de feu','Reine des glaces','Roi des os'];
+/* boss de chaque monde : le maître des lieux, puis un rival un tour sur deux ; le Roi des os toutes les 100 vagues */
+const ZBOSS=[[4,0],[5,2],[6,3],[7,1],[8,8]],KING=9,isKing=w=>w%100===0;
+const bossOf=w=>isKing(w)?KING:ZBOSS[Math.floor((w-1)/10)%5][Math.floor((w-1)/50)%2];
 const TALENTS=[
  {id:'gold',n:'Avidité',e:'t_gold',d:'+15 % or par niveau',base:2,g:1.7},
  {id:'dmg',n:'Puissance',e:'t_dmg',d:'+15 % dégâts par niveau',base:2,g:1.7},
@@ -284,8 +287,11 @@ const CREA=[
  {n:'Kraken',k:'cd',v:.06,d:'recharge des compétences',p:1,b:1},{n:'Chevalier de la mort',k:'gold',v:.18,d:'or',p:1,b:1},
  /* ajoutés en 3.1 : toujours à la suite, les sauvegardes suivent cet ordre */
  {n:'Crapaud toxique',k:'soul',v:.025,d:'chance d’âme',p:1},{n:'Momie',k:'off',v:.14,d:'gains en votre absence',p:1},{n:'Gargouille',k:'time',v:3,d:' s contre les boss'},
- {n:'Chiot des enfers',k:'dmg',v:.1,d:'dégâts',p:1},{n:'Yéti',k:'crit',v:.025,d:'coup critique',p:1},{n:'Golem de cristal',k:'gold',v:.12,d:'or',p:1}];
-const creaOf=f=>f.boss?6+f.i:f.i<6?f.i:f.i+4;
+ {n:'Chiot des enfers',k:'dmg',v:.1,d:'dégâts',p:1},{n:'Yéti',k:'crit',v:.025,d:'coup critique',p:1},{n:'Golem de cristal',k:'gold',v:.12,d:'or',p:1},
+ /* ajoutés en 3.2 */
+ {n:'Fossoyeur géant',k:'off',v:.2,d:'gains en votre absence',p:1,b:1},{n:'Hydre des marais',k:'crit',v:.035,d:'coup critique',p:1,b:1},{n:'Pharaon maudit',k:'gold',v:.2,d:'or',p:1,b:1},
+ {n:'Seigneur de feu',k:'dmg',v:.15,d:'dégâts',p:1,b:1},{n:'Reine des glaces',k:'cd',v:.07,d:'recharge des compétences',p:1,b:1},{n:'Roi des os',k:'dmg',v:.25,d:'dégâts',p:1,b:1}];
+const creaOf=f=>f.boss?(f.i<4?6+f.i:12+f.i):f.i<6?f.i:f.i+4;
 CREA.forEach(c=>c.d=c.d.replace('ton absence','votre absence'));
 const TIERS=[[25,100,400,1500,6000,25000],[3,10,25,60,150,400]],FAMLV=2; /* familier réveillé au niveau 2 */
 const COST=[
@@ -299,14 +305,14 @@ const ACHS=[
  {id:'e1',n:'25 ennemis dorés vaincus',r:60,t:s=>s.st.el>=25},
  {id:'a1',n:'Première ascension',r:50,t:s=>s.asc>=1},{id:'a2',n:'5 ascensions',r:150,t:s=>s.asc>=5},{id:'a3',n:'20 ascensions',r:300,t:s=>s.asc>=20},
  {id:'t1',n:'Tour des âmes : étage 15',r:40,t:s=>s.hs.tour>=15},{id:'b1',n:'Chasse aux boss : 4 boss',r:40,t:s=>s.hs.boss>=4},
- {id:'fa1',n:'Premier familier réveillé',r:30,t:()=>famN()>=1},{id:'fa5',n:'5 familiers réveillés',r:100,t:()=>famN()>=5},{id:'fa10',n:'10 familiers réveillés',r:300,t:()=>famN()>=10},{id:'fa16',n:'Les 16 familiers réveillés',r:500,t:()=>famN()>=16},
+ {id:'fa1',n:'Premier familier réveillé',r:30,t:()=>famN()>=1},{id:'fa5',n:'5 familiers réveillés',r:100,t:()=>famN()>=5},{id:'fa10',n:'10 familiers réveillés',r:300,t:()=>famN()>=10},{id:'fa16',n:'16 familiers réveillés',r:500,t:()=>famN()>=16},{id:'fa22',n:'Les 22 familiers réveillés',r:800,t:()=>famN()>=22},{id:'kg1',n:'Vaincre le Roi des os',r:150,t:s=>s.bst[21]>=1},
  {id:'cb1',n:'Série de 50 frappes',r:25,t:s=>s.st.combo>=50},
  {id:'r1',n:'10 reliques invoquées',r:30,t:s=>s.pulls>=10},{id:'l1',n:'Liche recrutée',r:25,t:s=>s.cnt[3]>0},
  {id:'c1',n:'Chevalier d’os recruté',r:60,t:s=>s.cnt[4]>0},{id:'d1',n:'Dragon d’os recruté',r:150,t:s=>s.cnt[5]>0}];
-const TIPS=['Vaincre souvent la même créature réveille son esprit : il devient votre familier.','Un événement différent chaque jour : regardez le menu.','Frappez vite et sans pause : la série augmente vos dégâts.','Fusionnez 3 unités pour passer au palier supérieur.','Les âmes financent des talents permanents.','L’Ascension multiplie votre pouvoir : visez la vague 20.','Votre armée avance et gagne de l’or même quand le jeu est fermé.','Un ennemi doré résiste plus, mais rapporte six fois plus d’or et une âme.','Les reliques se cumulent : invoquez-en souvent.','Touchez le champ de bataille pour frapper et faire des critiques.','Vous avez 30 secondes pour battre un boss. Gardez la Nova pour lui !','Un boss vous bloque ? Fusionnez, améliorez ou lancez un boost.','Quand les boss deviennent trop forts, c’est le moment de l’Ascension.'];
+const TIPS=['Vaincre souvent la même créature réveille son esprit : il devient votre familier.','Chaque monde a son maître. Toutes les 100 vagues, le Roi des os vous attend.','Un événement différent chaque jour : regardez le menu.','Frappez vite et sans pause : la série augmente vos dégâts.','Fusionnez 3 unités pour passer au palier supérieur.','Les âmes financent des talents permanents.','L’Ascension multiplie votre pouvoir : visez la vague 20.','Votre armée avance et gagne de l’or même quand le jeu est fermé.','Un ennemi doré résiste plus, mais rapporte six fois plus d’or et une âme.','Les reliques se cumulent : invoquez-en souvent.','Touchez le champ de bataille pour frapper et faire des critiques.','Vous avez 30 secondes pour battre un boss. Gardez la Nova pour lui !','Un boss vous bloque ? Fusionnez, améliorez ou lancez un boost.','Quand les boss deviennent trop forts, c’est le moment de l’Ascension.'];
 const BOSSN=10,PERWAVE=5,BOSST=30,BUYG=1.12,UPG=2.6,LVG=1.5,OFFRATE=.5;
 const SKILL={nova:{cd:25},frz:{cd:60,dur:8}};
-const hpOf=(w,b)=>18*Math.pow(1.17,w-1)*(b?8:1);
+const hpOf=(w,b)=>18*Math.pow(1.17,w-1)*(b?(isKing(w)?12:8):1);
 /* nom, image, ambiance [couleur, vitesse x, vitesse y, taille] */
 const ZONES=[['Cimetière oublié','bg',['#b9a7ff',8,-10,2]],['Marais des feux follets','z_swamp',['#7dffb0',14,-16,3]],['Crypte des ancêtres','z_crypt',['#a99ad0',5,7,1.8]],['Citadelle en flammes','z_citadel',['#ff9a4a',26,-46,2.6]],['Désert de glace','z_ice',['#ffffff',-24,52,3]]];
 const zoneOf=w=>Math.floor((w-1)/BOSSN)%ZONES.length;
@@ -406,7 +412,7 @@ document.addEventListener('pointerup',()=>{if(AC&&AC.state!=='running'&&!documen
 const A={},AS={bg:'bg.jpg',hero:'hero.webp'};
 UNITS.forEach((u,i)=>AS['u'+i]='u'+i+'.webp');
 for(let i=0;i<FOEN.length;i++)AS['f'+i]='f'+i+'.webp';
-for(let i=0;i<4;i++)AS['b'+i]='b'+i+'.webp';
+for(let i=0;i<BOSSNM.length;i++)AS['b'+i]='b'+i+'.webp';
 for(let i=1;i<6;i++)AS['hero'+i]='hero'+i+'.webp';
 CREA.forEach((_,i)=>AS['fam'+i]='fam/'+i+'.webp');
 ZONES.forEach(z=>{if(!AS[z[1]])AS[z[1]]=z[1]+'.webp'});
@@ -429,10 +435,10 @@ function tint(k,mode,c,al){
 let cb=0,cbT=0; /* série de frappes */
 let lostAt=0,dead=[],gift=null,giftT=40,foe=null,pops=[],pts=[],acc=0,accT=0,shake=0,flash=0,novaFx=0;
 function spawn(){
-  if(CH){const b=CH.type==='boss',lv=CH.base+CH.n*(b?3:1.2),hp=hpOf(lv,b);foe={hp,max:hp,boss:b,i:b?CH.n%4:Math.floor(CH.n/3)%FOEN.length,age:0};return}
+  if(CH){const b=CH.type==='boss',lv=CH.base+CH.n*(b?3:1.2),hp=hpOf(lv,b);foe={hp,max:hp,boss:b,i:b?(CH.n+4)%BOSSNM.length:Math.floor(CH.n/3)%FOEN.length,age:0};return}
   const b=isBoss(S.wave),el=!b&&S.wave>5&&Math.random()<(evId==='elite'?.15:.05),hp=hpOf(S.wave,b)*(el?3:1);
   /* v : variante de couleur quand les mêmes ennemis reviennent plus loin */
-  foe={hp,max:hp,boss:b,el,v:Math.floor((S.wave-1)/(b?40:50))%3,i:b?Math.floor(S.wave/BOSSN-1)%4:ZFOES[zoneOf(S.wave)][Math.floor(((S.wave-1)%BOSSN)/3)%3],age:0};
+  foe={hp,max:hp,boss:b,el,v:Math.floor((S.wave-1)/(b?100:50))%3,i:b?bossOf(S.wave):ZFOES[zoneOf(S.wave)][Math.floor(((S.wave-1)%BOSSN)/3)%3],age:0};
 }
 function burst(n,c){if(!S.set.fx||cur!=='game'||pts.length>90)return;for(let i=0;i<n;i++)pts.push({x:620,y:250,vx:(Math.random()-.5)*300,vy:-140-Math.random()*220,l:1,c})}
 const gOf=f=>goldOf(S.wave,f.boss)*goldMul()*(f.el?6:1);
@@ -445,15 +451,15 @@ function kill(){
   if(cur==='game'&&dead.length<4)dead.push({k:foeKey(foe),im:foeImg(foe),boss:foe.boss,l:1});
   if(CH){CH.n++;pops.push({t:CH.type==='boss'?'Boss !':'Étage '+CH.n,x:560,y:90,l:1,c:'#fff'});burst(12,'#ffd166');snd(foe.boss?'boss':'kill');spawn();uiDirty=true;return}
   const g=gOf(foe)*n;S.gold+=g;pops.push({t:'+'+fmt(g),x:630,y:100,l:1,c:'#ffd166'});burst(foe.boss?26:9,'#ffd166');
-  if(foe.boss){const s=1+Math.floor(S.wave/BOSSN);S.souls+=s;track('boss');shake=.4;vib(40);snd('boss');
-    if(S.wave===S.best){S.gems+=2;pops.push({t:'+2 gemmes',x:630,y:56,l:1,c:'#8fd3ff'})}
+  if(foe.boss){const kg=isKing(S.wave),s=(1+Math.floor(S.wave/BOSSN))*(kg?3:1);S.souls+=s;track('boss');shake=.4;vib(40);snd('boss');
+    if(S.wave===S.best){const gm=kg?25:2;S.gems+=gm;pops.push({t:'+'+gm+' gemmes',x:630,y:56,l:1,c:'#8fd3ff'})}
     pops.push({t:'+'+s+' âmes',x:630,y:78,l:1,c:'#7fe3d0'})}
   else{snd(foe.el?'win':'kill');let so=0;for(let i=0;i<n;i++)if(Math.random()<soulP())so++;if(foe.el){so++;track('el');vib(25)}
     if(so){S.souls+=so;pops.push({t:'+'+so+(so>1?' âmes':' âme'),x:630,y:78,l:1,c:'#7fe3d0'})}}
   S.k+=n;
   if(foe.boss||S.k>=PERWAVE){S.k=0;S.wave++;if(S.wave>S.top)S.top=S.wave;if(S.wave>S.best)S.best=S.wave;if(foe.boss)lostAt=0;
     if(S.wave%BOSSN===1)pops.push({t:ZONES[zoneOf(S.wave)][0],x:W/2,y:200,l:2.2,c:'#fff',big:1});
-    else if(isBoss(S.wave))pops.push({t:'BOSS !',x:W/2,y:200,l:1.8,c:'#ff8a9a',big:1})}
+    else if(isBoss(S.wave))pops.push({t:isKing(S.wave)?'LE ROI DES OS !':'BOSS !',x:W/2,y:200,l:1.8,c:'#ff8a9a',big:1})}
   spawn();uiDirty=true;
 }
 /* temps écoulé contre un boss : on recule d'une vague, puis il revient */
@@ -516,7 +522,7 @@ function offRun(t){
     if(isBoss(w)){
       const x=tk(w,true);
       if(x>bossT()){w--;k=0;const m=Math.floor(T/tk(w,false));kills+=m;gold+=m*goldOf(w,false);souls+=m*soulP();break}
-      if(T<x)break;T-=x;kills++;gold+=goldOf(w,true);souls+=1+Math.floor(w/BOSSN);w++;k=0;
+      if(T<x)break;T-=x;kills++;gold+=goldOf(w,true);souls+=(1+Math.floor(w/BOSSN))*(isKing(w)?3:1);w++;k=0;
     }else{
       const x=tk(w,false),m=Math.min(PERWAVE-k,Math.floor(T/x));if(m<1)break;
       T-=m*x;kills+=m;gold+=m*goldOf(w,false);souls+=m*soulP();k+=m;if(k>=PERWAVE){k=0;w++}
@@ -692,7 +698,7 @@ function openSub(n){
     const tg=(k,t)=>'<div class="tg"><span>'+t+'</span><button class="sw '+(S.set[k]?'on':'')+'" data-k="'+k+'"></button></div>';
     b.innerHTML='<div class="c2">'+tg('mus','Musique')+tg('sfx','Effets sonores')+(navigator.vibrate?tg('vib','Vibrations'):'')+tg('fx','Particules et secousses')+tg('eco','Économie de batterie')+'</div>'+
     '<div class="c2"><h4>Sauvegarde</h4><p>Copiez ce texte pour transférer votre partie sur un autre appareil.</p><textarea id="sv" readonly></textarea><button class="btn sm alt" id="svc" style="margin-top:8px">Copier</button><p style="margin-top:12px">Importer une sauvegarde :</p><textarea id="si"></textarea><button class="btn sm alt" id="sii" style="margin-top:8px">Importer</button></div>'+
-    '<div class="c2"><h4>À propos</h4><p>'+TITLE.main+' · version 3.1 (prototype)<br>Illustrations : Canva · Code : Claude<br>Meilleure vague : '+S.best+' · Ascensions : '+S.asc+' · Ennemis vaincus&nbsp;: '+fmt(S.st.kills)+'</p></div>'+
+    '<div class="c2"><h4>À propos</h4><p>'+TITLE.main+' · version 3.2 (prototype)<br>Illustrations : Canva · Code : Claude<br>Meilleure vague : '+S.best+' · Ascensions : '+S.asc+' · Ennemis vaincus&nbsp;: '+fmt(S.st.kills)+'</p></div>'+
     '<div class="c2"><h4>Zone dangereuse</h4><button class="btn sm alt" id="rs">Réinitialiser la partie</button></div>';
     b.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{S.set[x.dataset.k]=S.set[x.dataset.k]?0:1;x.classList.toggle('on');save();snd('buy');if(x.dataset.k==='mus')musicSync()});
     save();try{$('#sv').value=btoa(unescape(encodeURIComponent(JSON.stringify(S))))}catch(e){}

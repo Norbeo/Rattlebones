@@ -25,3 +25,7 @@ Après `npx cap sync`, ajouter la permission POST_NOTIFICATIONS sur Android 13+.
 
 ## Installer comme une appli (PWA)
 Sur https://norbeo.github.io/Rattlebones/ (attention au R majuscule) : Chrome/Android > menu > « Installer l'application », Safari/iPhone > Partager > « Sur l'écran d'accueil ». L'icône est celle du jeu (`icons/`) et le jeu fonctionne ensuite hors connexion (`sw.js`).
+
+## Contenu (v3.2)
+5 mondes, 12 monstres, 10 boss, 6 unités, 22 familiers, 6 costumes, 3 modes de jeu, quêtes et événements quotidiens.
+Sauvegardes : les listes (créatures, costumes, unités) se complètent toujours à la fin, jamais au milieu.
